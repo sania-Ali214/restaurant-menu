@@ -1,0 +1,52 @@
+# menu.php (Menu Page)
+
+<?php include 'db_connect.php'; ?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Menu</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <?php
+    if (isset($_GET['id'])) {
+        $id = $_GET['id'];
+        $sql_rest = "SELECT name FROM restaurants WHERE id = $id";
+        $rest_result = $conn->query($sql_rest);
+        if ($rest_result->num_rows > 0) {
+            $rest_row = $rest_result->fetch_assoc();
+            $rest_name = $rest_row['name'];
+            echo "<h1>$rest_name Menu</h1>";
+            
+            $sql_cat = "SELECT DISTINCT category FROM menu_items WHERE restaurant_id = $id";
+            $cat_result = $conn->query($sql_cat);
+            while($cat_row = $cat_result->fetch_assoc()) {
+                $category = $cat_row['category'];
+                echo "<h2>$category</h2>";
+                
+                $item_sql = "SELECT * FROM menu_items WHERE restaurant_id = $id AND category = '$category'";
+                $item_result = $conn->query($item_sql);
+                while($item_row = $item_result->fetch_assoc()) {
+                    echo "<div class='item'>";
+                    echo "<span>" . $item_row['name'] . " - $" . number_format($item_row['price'], 2) . "</span>";
+                    echo "<form action='order.php' method='post'>";
+                    echo "<input type='hidden' name='item_id' value='" . $item_row['id'] . "'>";
+                    echo "<button type='submit'>Order</button>";
+                    echo "</form>";
+                    echo "</div>";
+                }
+            }
+        } else {
+            echo "<p>Restaurant not found.</p>";
+        }
+    } else {
+        echo "<p>No restaurant selected.</p>";
+    }
+    $conn->close();
+    ?>
+    <a href="index.php">Back to Home</a>
+</body>
+</html>
